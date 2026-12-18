@@ -6,6 +6,5 @@ dist/
 .env
 .env.local
 .DS_Store
-*.pdf
 *.tsbuildinfo
 next-env.d.ts
