@@ -26,6 +26,9 @@ export class Todo {
   @Column({ default: false })
   completed: boolean;
 
+  @Column({ nullable: true })
+  userId?: string;
+
   @Field()
   @CreateDateColumn()
   createdAt: Date;

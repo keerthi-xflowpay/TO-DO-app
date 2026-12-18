@@ -1,12 +1,27 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useListTodos } from '@/lib/graphql/operations';
 
 export default function TodosPage() {
-  const { data: todos, isLoading, isError, error } = useListTodos();
+  const router = useRouter();
+  const { status } = useSession({
+    required: true,
+    onUnauthenticated() {
+      router.replace('/auth/signin');
+    },
+  });
 
-  if (isLoading) {
+  const {
+    data: todos,
+    isLoading,
+    isError,
+    error,
+  } = useListTodos(status === 'authenticated');
+
+  if (status === 'loading' || isLoading) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">

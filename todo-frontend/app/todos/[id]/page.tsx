@@ -1,11 +1,20 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { getServerSession } from 'next-auth';
+import { notFound, redirect } from 'next/navigation';
+import { authOptions } from '@/lib/auth';
 import { API_URL, type Todo } from '@/lib/api/todos';
 
-async function fetchTodoById(id: string): Promise<Todo> {
+async function fetchTodoById(id: string, accessToken: string): Promise<Todo> {
   const response = await fetch(`${API_URL}/todos/${id}`, {
     cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
+
+  if (response.status === 401) {
+    redirect('/auth/signin');
+  }
 
   if (response.status === 404 || response.status === 400) {
     notFound();
@@ -23,8 +32,13 @@ export default async function ViewTodoPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const session = await getServerSession(authOptions);
+  if (!session?.accessToken) {
+    redirect('/auth/signin');
+  }
+
   const { id } = await params;
-  const todo = await fetchTodoById(id);
+  const todo = await fetchTodoById(id, session.accessToken);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">

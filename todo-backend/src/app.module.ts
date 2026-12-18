@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { TodosModule } from './todos/todos.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -16,7 +17,9 @@ import { TodosModule } from './todos/todos.module';
       driver: ApolloDriver,
       autoSchemaFile: true,
       graphiql: true,
+      context: ({ req }) => ({ req }),
     }),
+    AuthModule,
     TodosModule,
   ],
 })

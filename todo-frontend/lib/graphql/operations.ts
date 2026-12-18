@@ -1,6 +1,6 @@
 import { gql } from 'graphql-request';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { graphqlClient } from './client';
+import { getGraphQLHeaders, graphqlClient } from './client';
 import type { Todo, TodoFormValues } from '@/lib/api/todos';
 
 export const LIST_TODOS = gql`
@@ -29,12 +29,16 @@ export const CREATE_TODO = gql`
   }
 `;
 
-export function useListTodos() {
+export function useListTodos(enabled = true) {
   return useQuery({
     queryKey: ['todos'],
+    enabled,
     queryFn: async () => {
+      const headers = await getGraphQLHeaders();
       const data = await graphqlClient.request<{ listTodos: Todo[] }>(
         LIST_TODOS,
+        undefined,
+        headers,
       );
       return data.listTodos;
     },
@@ -46,9 +50,11 @@ export function useCreateTodo() {
 
   return useMutation({
     mutationFn: async (input: TodoFormValues) => {
+      const headers = await getGraphQLHeaders();
       const data = await graphqlClient.request<{ createTodo: Todo }>(
         CREATE_TODO,
         { input },
+        headers,
       );
       return data.createTodo;
     },

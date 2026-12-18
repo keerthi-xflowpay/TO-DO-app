@@ -3,6 +3,7 @@
 import { use, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useQuery } from '@tanstack/react-query';
 import TodoForm from '@/components/TodoForm';
 import {
@@ -20,6 +21,13 @@ export default function EditTodoPage({
   const router = useRouter();
   const [successMessage, setSuccessMessage] = useState('');
 
+  const { status } = useSession({
+    required: true,
+    onUnauthenticated() {
+      router.replace('/auth/signin');
+    },
+  });
+
   const {
     data: todo,
     isLoading,
@@ -28,6 +36,7 @@ export default function EditTodoPage({
   } = useQuery({
     queryKey: ['todo', id],
     queryFn: () => getTodoById(id),
+    enabled: status === 'authenticated',
   });
 
   const updateTodoMutation = useUpdateTodo(id);
@@ -62,7 +71,7 @@ export default function EditTodoPage({
     );
   };
 
-  if (isLoading) {
+  if (status === 'loading' || isLoading) {
     return (
       <div className="mx-auto max-w-2xl space-y-5">
         <div className="h-5 w-28 animate-pulse rounded bg-gray-200" />

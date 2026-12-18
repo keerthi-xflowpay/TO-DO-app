@@ -3,14 +3,31 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import TodoForm from '@/components/TodoForm';
 import { useCreateTodo } from '@/lib/graphql/operations';
 import type { TodoFormValues } from '@/lib/api/todos';
 
 export default function CreateTodoPage() {
   const router = useRouter();
+  const { status } = useSession({
+    required: true,
+    onUnauthenticated() {
+      router.replace('/auth/signin');
+    },
+  });
+
   const createTodoMutation = useCreateTodo();
   const [successMessage, setSuccessMessage] = useState('');
+
+  if (status === 'loading') {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5">
+        <div className="h-6 w-32 animate-pulse rounded bg-gray-200" />
+        <div className="h-72 animate-pulse rounded-xl border border-gray-200 bg-white" />
+      </div>
+    );
+  }
 
   const handleCreate = (values: TodoFormValues) => {
     setSuccessMessage('');
