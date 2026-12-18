@@ -9,7 +9,7 @@ import { AuthModule } from './auth/auth.module';
   imports: [
     TypeOrmModule.forRoot({
       type: 'sqlite',
-      database: 'todos.db',
+      database: process.env.VERCEL ? '/tmp/todos.db' : 'todos.db',
       autoLoadEntities: true,
       synchronize: true,
     }),
